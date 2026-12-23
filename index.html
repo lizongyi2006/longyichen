@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#17265b">
+<meta name="description" content="龙羿晨的快乐跑酷：轻松跳跃、收集金币，挑战你的最高分！">
+<meta property="og:type" content="website">
+<meta property="og:title" content="龙羿晨的快乐跑酷">
+<meta property="og:description" content="点开就能玩！帮助龙羿晨轻松跑酷、收集金币！">
+<title>龙羿晨的快乐跑酷</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17265b;color:#fff;font-family:system-ui,"Microsoft YaHei",sans-serif;touch-action:manipulation}
+canvas{display:block;width:100%;height:100%;touch-action:manipulation}
+#top{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;gap:7px;pointer-events:none}
+.info{padding:9px 12px;border-radius:16px;background:#101d4bbd;border:1px solid #ffffff35;backdrop-filter:blur(10px);font-size:14px;font-weight:800;box-shadow:0 5px 20px #10163844}
+button{border:0;border-radius:28px;padding:13px 25px;color:#fff;font-size:17px;font-weight:800;background:linear-gradient(100deg,#00cfff,#805bff);box-shadow:0 7px 24px #00cfff55}
+#menu{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;background:linear-gradient(160deg,#14285bdc,#392064dc)}
+#menu .hero{font-size:65px;filter:drop-shadow(0 8px 12px #06143c)}
+h1{font-size:clamp(27px,8vw,38px);margin:8px 0 12px;color:#7af0ff;text-shadow:0 0 20px #00cfff}
+#desc{line-height:1.9;color:#e0eaff;font-size:15px}
+#start{margin-top:22px;min-width:190px}
+#pause{position:absolute;right:14px;top:max(62px,calc(env(safe-area-inset-top) + 52px));display:none;padding:8px 15px;font-size:14px}
+#tip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff;text-shadow:0 2px 5px #17265b;font-size:14px;pointer-events:none}
+#share{margin-top:12px;background:#ffffff20;border:1px solid #ffffff55;box-shadow:none;font-size:14px;padding:10px 22px}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="top">
+ <div class="info">🏃 龙羿晨</div>
+ <div class="info">⭐ <span id="score">0</span></div>
+ <div class="info">🪙 <span id="coins">0</span></div>
+</div>
+<button id="pause">Ⅱ 暂停</button>
+<div id="menu">
+ <div class="hero">🏃‍♂️</div>
+ <h1 id="title">龙羿晨的快乐跑酷</h1>
+ <div id="desc">轻松跑酷，快乐闯关！<br>收集金币，创造你的最高纪录！<br>难度：简单 ⭐</div>
+ <button id="start">开始游戏 ▶</button>
+ <button id="share">分享给微信好友</button>
+</div>
+<div id="tip">👆 点击屏幕任意位置跳跃 · 双脚落地后可再次跳跃</div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W,H,DPR,ground,state='menu',score=0,coins=0,frame=0,speed=3;
+let player,obstacles=[],gold=[],particles=[];
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);ground=H- Math.max(78,H*.12);}
+addEventListener('resize',resize);resize();
+function init(){score=0;coins=0;frame=0;speed=3;obstacles=[];gold=[];particles=[];ground=H-Math.max(78,H*.12);player={x:Math.min(95,W*.2),y:ground-62,vy:0};document.getElementById('score').textContent='0';document.getElementById('coins').textContent='0';}
+function setMenu(title,desc,button){document.getElementById('title').textContent=title;document.getElementById('desc').innerHTML=desc;document.getElementById('start').textContent=button;document.getElementById('menu').style.display='flex';}
+function start(){init();state='play';document.getElementById('menu').style.display='none';document.getElementById('pause').style.display='block';document.getElementById('pause').textContent='Ⅱ 暂停';}
+function jump(){if(state!=='play')return;if(player.y>=ground-63){player.vy=-11.2;for(let i=0;i<7;i++)particles.push({x:player.x+22,y:ground-5,vx:(Math.random()-.5)*3,vy:-Math.random()*3,life:20});}}
+canvas.addEventListener('pointerdown',jump);
+document.getElementById('start').onclick=()=>{if(state==='pause'){state='play';document.getElementById('menu').style.display='none';document.getElementById('pause').textContent='Ⅱ 暂停';}else start();};
+document.getElementById('pause').onclick=()=>{if(state==='play'){state='pause';setMenu('游戏暂停','休息一下，准备继续挑战！','继续游戏 ▶');document.getElementById('pause').textContent='▶ 继续';}else if(state==='pause'){state='play';document.getElementById('menu').style.display='none';document.getElementById('pause').textContent='Ⅱ 暂停';}};
+document.getElementById('share').onclick=async()=>{const data={title:'龙羿晨的快乐跑酷',text:'来挑战龙羿晨的快乐跑酷！',url:location.href};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard){await navigator.clipboard.writeText(location.href);alert('游戏链接已复制，发给微信好友即可！');}else alert('请复制浏览器地址栏中的游戏链接，发送给微信好友。');}catch(e){}};
+function endGame(){state='over';document.getElementById('pause').style.display='none';setMenu('挑战结束！','龙羿晨获得 <b>'+Math.floor(score)+'</b> 分！<br>收集金币：<b>'+coins+'</b> 枚<br>再来一局，刷新你的纪录！','再玩一次 ▶');}
+function background(){
+ let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#253d83');g.addColorStop(1,'#a99be8');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ for(let i=0;i<5;i++){let x=(i*190-frame*.25%(W+200)+W+200)%(W+200),y=65+i%3*48;ctx.fillStyle='#ffffff65';ctx.beginPath();ctx.arc(x,y,18,0,7);ctx.arc(x+23,y-8,24,0,7);ctx.arc(x+48,y,18,0,7);ctx.fill();}
+ for(let i=0;i<14;i++){let x=(i*90-frame*.45%(W+90)+W+90)%(W+90),h=65+(i*23)%55;ctx.fillStyle='#536aa5';ctx.fillRect(x,ground-h,65,h);ctx.fillStyle='#9eb5e8';for(let j=0;j<3;j++)ctx.fillRect(x+12+j*16,ground-h+14,6,8);}
+ ctx.fillStyle='#58c98b';ctx.fillRect(0,ground,W,H-ground);ctx.fillStyle='#d7f5a4';ctx.fillRect(0,ground,W,5);
+}
+function drawPlayer(){let x=player.x,y=player.y;ctx.fillStyle='#26375e55';ctx.beginPath();ctx.ellipse(x+24,ground+3,23,5,0,0,7);ctx.fill();ctx.fillStyle='#12c7ef';ctx.beginPath();ctx.roundRect(x+7,y+26,34,35,9);ctx.fill();ctx.fillStyle='#ffd3a7';ctx.beginPath();ctx.arc(x+24,y+15,15,0,7);ctx.fill();ctx.fillStyle='#26304d';ctx.beginPath();ctx.arc(x+23,y+8,15,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(x+29,y+13,4,4);ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('龙羿晨',x+24,y-8);}
+function update(){if(state!=='play')return;frame++;score+=.08;player.vy+=.55;player.y+=player.vy;if(player.y>ground-62){player.y=ground-62;player.vy=0;}
+ if(frame%210===0)obstacles.push({x:W+25,y:ground-32,w:27,h:32});
+ if(frame%115===0)gold.push({x:W+20,y:ground-95});
+ obstacles.forEach(o=>o.x-=speed);gold.forEach(g=>g.x-=speed);obstacles=obstacles.filter(o=>o.x>-50);gold=gold.filter(g=>g.x>-40);
+ for(const o of obstacles){if(player.x+38>o.x&&player.x+8<o.x+o.w&&player.y+58>o.y+4){endGame();return;}}
+ for(let i=gold.length-1;i>=0;i--){let g=gold[i];if(Math.abs(g.x-player.x-25)<34&&Math.abs(g.y-player.y-25)<43){coins++;gold.splice(i,1);for(let k=0;k<8;k++)particles.push({x:g.x,y:g.y,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,life:24});}}
+ particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life--;});particles=particles.filter(p=>p.life>0);
+ document.getElementById('score').textContent=Math.floor(score);document.getElementById('coins').textContent=coins;
+}
+function draw(){background();obstacles.forEach(o=>{ctx.fillStyle='#ff846c';ctx.beginPath();ctx.roundRect(o.x,o.y,o.w,o.h,8);ctx.fill();});gold.forEach(g=>{ctx.fillStyle='#ffdc4b';ctx.beginPath();ctx.arc(g.x,g.y,10,0,7);ctx.fill();ctx.strokeStyle='#fff5bd';ctx.lineWidth=3;ctx.stroke();});drawPlayer();particles.forEach(p=>{ctx.globalAlpha=p.life/24;ctx.fillStyle='#fff4a0';ctx.fillRect(p.x,p.y,4,4);});ctx.globalAlpha=1;}
+function loop(){update();draw();requestAnimationFrame(loop);}init();loop();
+</script>
+</body>
+</html>
